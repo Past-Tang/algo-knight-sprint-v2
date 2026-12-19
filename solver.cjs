@@ -277,21 +277,8 @@ const entries = fs.readdirSync(inDir);
 for (let i = 0; i < entries.length; i++) {
   const name = entries[i];
   if (!name.endsWith('.in')) continue;
-  const inFd = fs.openSync(inPrefix + name, 'r');
-  const sz = fs.fstatSync(inFd).size;
-  const rawBuf = Buffer.allocUnsafeSlow(sz);
-  let off = 0;
-  while (off < sz) {
-    const got = fs.readSync(inFd, rawBuf, off, sz - off, null);
-    if (got <= 0) break;
-    off += got;
-  }
-  fs.closeSync(inFd);
-
-  const ans = solveBoard(off === sz ? rawBuf : rawBuf.subarray(0, off));
-  const outFd = fs.openSync(outPrefix + name.slice(0, -3) + '.out', 'w');
-  fs.writeSync(outFd, ans + '\n');
-  fs.closeSync(outFd);
+  const ans = solveBoard(fs.readFileSync(inPrefix + name));
+  fs.writeFileSync(outPrefix + name.slice(0, -3) + '.out', ans + '\n');
   break;
 }
 

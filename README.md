@@ -15,8 +15,8 @@ Exact minimum knight-moves solver (`S -> E` on `N × N` blocked grids, `2 <= N <
 3. **Zero-Alloc In-Place Bidirectional Smaller-Frontier Raw-Buffer BFS (`S <-> E`)**
    - Exploits the exact ASCII bit layout of `'.'` (`46`, bit 2 = `4`), `'#'` (`35`), and `'\n'` (`10`): neither `'#'`, `'\n'`, nor `'.'` sets bit 4 (`16`) or bit 6 (`64`), allowing `S`-visited cells to be marked `16` and `E`-visited cells `64` directly inside the raw file `Buffer` with zero grid copy and zero distance array (exact past `65,535` moves).
    - Always expands whichever frontier is smaller (`sLen <= eLen`) into a single shared `Int32Array` scratch buffer (`3` typed arrays total), using a single bitmask check (`b & 68` from `S`, `b & 20` from `E`) and 2-cell border sign-tagging (`(b & 128) << 24`) so 99.5% of interior expansions execute zero bounds checks and zero coordinate divisions.
-4. **Raw File-Descriptor I/O & Zero-Teardown `process.exit(0)`**
-   - Reads and writes directly via `node:fs` file descriptors and exits immediately via `process.exit(0)` to bypass V8/libuv teardown overhead.
+4. **Native C++ `readFileSync` Slab I/O & Zero-Teardown `process.exit(0)`**
+   - Reads directly into a single raw `Buffer` via Node's native C++ `fs.readFileSync` path and exits immediately via `process.exit(0)` to bypass V8/libuv teardown and buffer GC overhead.
 
 ## Usage
 
